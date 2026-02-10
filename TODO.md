@@ -1,0 +1,9 @@
+- [ ] Improve testing. Use golden test files and create test cases using `@embedFile` that assert the png is correct.
+  - [ ] Create test harness for doing golden tests that runs full pipeline from ansi to png
+  - [ ] check for kitty graphics protocol support and output (bmp?) images on test failure
+- [ ] Automatic terminal size detection (fit to content, crop to visible area, skip blank trailing rows/cols)
+- [ ] Multiple font styles: configure bold/italic faces in the `Collection` (separate font files or synthetic)
+- [ ] Font discovery: use `font.discovery` (fontconfig on Linux, CoreText on macOS) to find fonts by family name instead of requiring explicit file paths
+- [ ] Error messages for missing fonts, bad input, etc.
+- [ ] Kitty graphics protocol support (inline images)
+- [ ] Theme support (load ghostty-compatible color schemes)
