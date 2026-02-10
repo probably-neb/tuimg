@@ -1,5 +1,5 @@
 const std = @import("std");
-const ghostty_vt = @import("ghostty-vt");
+const ghostty = @import("ghostty");
 
 pub fn main() !void {
     var gpa: std.heap.DebugAllocator(.{}) = .init;
@@ -12,7 +12,7 @@ pub fn main() !void {
     const input = try readInput(alloc, args.input_path);
     defer alloc.free(input);
 
-    var t: ghostty_vt.Terminal = try .init(alloc, .{
+    var t: ghostty.Terminal = try .init(alloc, .{
         .cols = args.cols,
         .rows = args.rows,
     });
@@ -45,8 +45,8 @@ fn readInput(alloc: std.mem.Allocator, path: ?[]const u8) ![]const u8 {
 const Args = struct {
     cols: u16,
     rows: u16,
-    fg: ghostty_vt.color.RGB,
-    bg: ghostty_vt.color.RGB,
+    fg: ghostty.color.RGB,
+    bg: ghostty.color.RGB,
     output_path: ?[]const u8,
     input_path: ?[]const u8,
 
@@ -123,7 +123,7 @@ const Args = struct {
     }
 };
 
-fn parseColor(s: []const u8) ?ghostty_vt.color.RGB {
+fn parseColor(s: []const u8) ?ghostty.color.RGB {
     const hex = if (s.len > 0 and s[0] == '#') s[1..] else s;
     if (hex.len != 6) return null;
 
@@ -165,7 +165,7 @@ test "args defaults" {
 test "terminal basic init and feed" {
     const alloc = std.testing.allocator;
 
-    var t: ghostty_vt.Terminal = try .init(alloc, .{
+    var t: ghostty.Terminal = try .init(alloc, .{
         .cols = 40,
         .rows = 10,
     });
@@ -182,7 +182,7 @@ test "terminal basic init and feed" {
 test "terminal escape sequences via stream" {
     const alloc = std.testing.allocator;
 
-    var t: ghostty_vt.Terminal = try .init(alloc, .{
+    var t: ghostty.Terminal = try .init(alloc, .{
         .cols = 80,
         .rows = 24,
     });
@@ -202,7 +202,7 @@ test "terminal escape sequences via stream" {
 test "terminal cursor movement" {
     const alloc = std.testing.allocator;
 
-    var t: ghostty_vt.Terminal = try .init(alloc, .{
+    var t: ghostty.Terminal = try .init(alloc, .{
         .cols = 80,
         .rows = 24,
     });
@@ -223,4 +223,17 @@ test "terminal cursor movement" {
     _ = lines.next(); // blank line
     const third = lines.next().?;
     try std.testing.expect(std.mem.startsWith(u8, third, "Line 3"));
+}
+
+test "font module imports" {
+    _ = ghostty.font.SharedGrid;
+    _ = ghostty.font.Collection;
+    _ = ghostty.font.Shaper;
+    _ = ghostty.font.Atlas;
+    _ = ghostty.font.Metrics;
+    _ = ghostty.font.Library;
+}
+
+test "z2d accessible through ghostty module" {
+    _ = ghostty.z2d;
 }

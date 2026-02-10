@@ -14,9 +14,9 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
-    // Add ghostty-vt as a dependency
+    // Add ghostty dependency (ghostty-font is a superset of ghostty-vt)
     if (b.lazyDependency("ghostty", .{})) |dep| {
-        exe_mod.addImport("ghostty-vt", dep.module("ghostty-vt"));
+        exe_mod.addImport("ghostty", dep.module("ghostty-font"));
     }
 
     // Executable
