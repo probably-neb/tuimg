@@ -241,4 +241,5 @@ test "z2d accessible through ghostty module" {
 
 test {
     _ = font_grid;
+    _ = @import("compositor.zig");
 }
