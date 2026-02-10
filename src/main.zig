@@ -1,6 +1,8 @@
 const std = @import("std");
 const ghostty = @import("ghostty");
-const font_grid = @import("font_grid.zig");
+const FontGrid = @import("font_grid.zig");
+const Compositor = @import("compositor.zig").Compositor;
+const z2d = ghostty.z2d;
 
 pub fn main() !void {
     var gpa: std.heap.DebugAllocator(.{}) = .init;
@@ -26,12 +28,18 @@ pub fn main() !void {
     defer stream.deinit();
     try stream.nextSlice(input);
 
-    const plain = try t.plainString(alloc);
-    defer alloc.free(plain);
+    // Init font system
+    var fg = try FontGrid.init(alloc, args.font_size, 96);
+    defer fg.deinit();
 
-    std.debug.print("Terminal: {d}x{d}\n", .{ args.cols, args.rows });
-    std.debug.print("Input bytes: {d}\n", .{input.len});
-    std.debug.print("--- Terminal Content ---\n{s}\n--- End ---\n", .{plain});
+    // Render
+    const comp = Compositor.init(args.fg, args.bg, args.cols, args.rows);
+    var surface = try comp.render(alloc, &t, &fg);
+    defer surface.deinit(alloc);
+
+    // Write PNG
+    const output = args.output_path orelse "/dev/stdout";
+    try z2d.png_exporter.writeToPNGFile(surface, output, .{});
 }
 
 fn readInput(alloc: std.mem.Allocator, path: ?[]const u8) ![]const u8 {
@@ -48,6 +56,7 @@ const Args = struct {
     rows: u16,
     fg: ghostty.color.RGB,
     bg: ghostty.color.RGB,
+    font_size: f32,
     output_path: ?[]const u8,
     input_path: ?[]const u8,
 
@@ -56,6 +65,7 @@ const Args = struct {
         .rows = 24,
         .fg = .{ .r = 0xcd, .g = 0xd6, .b = 0xf4 },
         .bg = .{ .r = 0x1e, .g = 0x1e, .b = 0x2e },
+        .font_size = 14,
         .output_path = null,
         .input_path = null,
     };
@@ -92,6 +102,9 @@ const Args = struct {
             } else if (std.mem.eql(u8, arg, "--bg")) {
                 const val = args_iter.next() orelse return error.MissingArgValue;
                 result.bg = parseColor(val) orelse return error.InvalidArgValue;
+            } else if (std.mem.eql(u8, arg, "--font-size")) {
+                const val = args_iter.next() orelse return error.MissingArgValue;
+                result.font_size = std.fmt.parseFloat(f32, val) catch return error.InvalidArgValue;
             } else if (arg[0] != '-') {
                 result.input_path = arg;
             } else {
@@ -100,6 +113,9 @@ const Args = struct {
                 std.process.exit(1);
             }
         }
+
+        if (result.cols == 0 or result.rows == 0) return error.InvalidArgValue;
+        if (result.font_size <= 0) return error.InvalidArgValue;
 
         return result;
     }
@@ -117,6 +133,7 @@ const Args = struct {
             \\  --rows <n>          Terminal height in rows (default: 24)
             \\  --fg <color>        Default foreground color as #RRGGBB (default: #cdd6f4)
             \\  --bg <color>        Default background color as #RRGGBB (default: #1e1e2e)
+            \\  --font-size <n>     Font size in points (default: 14)
             \\
             \\If no input file is given, reads from stdin.
             \\
@@ -240,6 +257,6 @@ test "z2d accessible through ghostty module" {
 }
 
 test {
-    _ = font_grid;
+    _ = FontGrid;
     _ = @import("compositor.zig");
 }
