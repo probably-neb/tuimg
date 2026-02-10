@@ -1,5 +1,6 @@
 const std = @import("std");
 const ghostty = @import("ghostty");
+const font_grid = @import("font_grid.zig");
 
 pub fn main() !void {
     var gpa: std.heap.DebugAllocator(.{}) = .init;
@@ -236,4 +237,8 @@ test "font module imports" {
 
 test "z2d accessible through ghostty module" {
     _ = ghostty.z2d;
+}
+
+test {
+    _ = font_grid;
 }
