@@ -4,7 +4,10 @@
     .fingerprint = 0xd212f002f93337c4,
     .minimum_zig_version = "0.15.2",
     .dependencies = .{
-        .ghostty = .{ .path = "../ghostty" },
+        .ghostty = .{
+            .url = "https://github.com/ghostty-org/ghostty/archive/41924c2d0ec50a4268250b90cf46d7b4e60b61ba.tar.gz",
+            .hash = "ghostty-1.3.0-dev-5UdBC2sfTQQkqFRe6Ymoo5lv4b2vNdvUARJv8GnwFwYR",
+        },
     },
     .paths = .{
         "build.zig",

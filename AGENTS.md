@@ -18,7 +18,7 @@ The design principle is to reuse ghostty code for everything except CPU pixel co
 
 ## Ghostty Integration
 
-tuimg depends on an **unmodified** ghostty checkout at `../ghostty` (path dependency in `build.zig.zon`). No patches or source changes to ghostty are required.
+tuimg depends on an **unmodified** ghostty source archive fetched from GitHub (URL dependency in `build.zig.zon`). No patches or source changes to ghostty are required. To update the ghostty version, change the commit hash in the URL and run `zig fetch <new-url>` to get the updated hash.
 
 The build system constructs a single unified Zig module from ghostty's source by:
 
