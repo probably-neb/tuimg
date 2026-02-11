@@ -25,6 +25,7 @@ pub fn expectMatchesGolden(comptime name: []const u8, opts: Options) !void {
     });
     defer t.deinit(alloc);
 
+    t.modes.set(.linefeed, true);
     t.colors.foreground = .init(opts.fg);
     t.colors.background = .init(opts.bg);
 
@@ -58,14 +59,17 @@ pub fn expectMatchesGolden(comptime name: []const u8, opts: Options) !void {
 
     if (std.mem.eql(u8, actual_png, expected_png)) return;
 
-    // Mismatch — dump both files to cwd for visual inspection.
-    const cwd = std.fs.cwd();
-    cwd.writeFile(.{ .sub_path = name ++ "_actual.png", .data = actual_png }) catch {};
-    cwd.writeFile(.{ .sub_path = name ++ "_expected.png", .data = expected_png }) catch {};
+    // Mismatch — dump both files to src/tests/failed-cases/ for visual inspection.
+    const fail_dir = std.fs.cwd().makeOpenPath("src/tests/failed-cases", .{}) catch {
+        std.debug.print("Golden test '" ++ name ++ "' FAILED but could not create src/tests/failed-cases/\n", .{});
+        return error.TestExpectedEqual;
+    };
+    fail_dir.writeFile(.{ .sub_path = name ++ "_actual.png", .data = actual_png }) catch {};
+    fail_dir.writeFile(.{ .sub_path = name ++ "_expected.png", .data = expected_png }) catch {};
 
     std.debug.print(
         "Golden test '" ++ name ++ "' FAILED: PNG bytes differ (actual {d} bytes, expected {d} bytes)\n" ++
-            "Wrote " ++ name ++ "_actual.png and " ++ name ++ "_expected.png to cwd for inspection.\n",
+            "Wrote to src/tests/failed-cases/" ++ name ++ "_{{actual,expected}}.png for inspection.\n",
         .{ actual_png.len, expected_png.len },
     );
     return error.TestExpectedEqual;

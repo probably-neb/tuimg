@@ -10,6 +10,17 @@ A file for [guiding coding agents](https://agents.md/).
 - **Test (filtered):** `zig build test -Dtest-filter=<test name>`
 - **Formatting:** `zig fmt .`
 
+## Golden Tests
+
+Golden tests compare rendered PNG output against expected `.png` files in `src/tests/cases/`. When investigating rendering issues:
+
+1. Run `zig build test` — a failing golden test will print the actual vs expected byte sizes and write both images to `src/tests/failed-cases/` for visual inspection.
+2. Inspect `src/tests/failed-cases/<name>_actual.png` and `src/tests/failed-cases/<name>_expected.png` to understand the difference.
+3. After fixing the issue, update the golden image: `cp src/tests/failed-cases/<name>_actual.png src/tests/cases/<name>.png`
+4. Re-run `zig build test` to confirm all tests pass.
+
+Do **not** manually render images with `zig build run` to debug golden test failures — the test harness handles rendering with the correct options and writes the comparison images automatically.
+
 ## Project Overview
 
 tuimg is a CLI tool that reads terminal input (ANSI escape sequences, `.ansi` files, piped data) and renders them to PNG images. It is a headless terminal emulator that outputs to image files instead of a window.

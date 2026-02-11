@@ -21,6 +21,7 @@ pub fn main() !void {
     });
     defer t.deinit(alloc);
 
+    t.modes.set(.linefeed, true);
     t.colors.foreground = .init(args.fg);
     t.colors.background = .init(args.bg);
 

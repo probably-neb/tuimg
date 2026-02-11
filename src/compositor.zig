@@ -175,12 +175,11 @@ pub const Compositor = struct {
                     const cell_px_x: i32 = @as(i32, @intCast(cell_x_idx)) * @as(i32, @intCast(cw));
                     const cell_px_y: i32 = @as(i32, @intCast(pixel_y_base));
 
-                    // Y: baseline is cell_baseline pixels from the bottom of the cell.
-                    // offset_y is from baseline, positive = up.
-                    // pixel_y = cell_top + (cell_height - cell_baseline) - offset_y
+                    // offset_y is the distance from the bottom of the cell to
+                    // the top of the glyph (already includes cell_baseline).
+                    // Matches the GPU shader: glyph_y = cell_top + cell_height - bearings_y
                     const glyph_x: i32 = cell_px_x + glyph.offset_x + @as(i32, sc.x_offset);
-                    const baseline_y: i32 = cell_px_y + @as(i32, @intCast(ch)) - @as(i32, @intCast(m.cell_baseline));
-                    const glyph_y: i32 = baseline_y - glyph.offset_y + @as(i32, sc.y_offset);
+                    const glyph_y: i32 = cell_px_y + @as(i32, @intCast(ch)) - glyph.offset_y - @as(i32, sc.y_offset);
 
                     // Composite glyph bitmap onto surface.
                     compositeGlyph(
@@ -406,7 +405,7 @@ fn renderDecoration(
 
     // Decoration sprites are positioned at the cell origin + offset.
     const glyph_x: i32 = cell_px_x + glyph.offset_x;
-    const glyph_y: i32 = cell_px_y + @as(i32, @intCast(m.cell_height)) - @as(i32, @intCast(m.cell_baseline)) - glyph.offset_y;
+    const glyph_y: i32 = cell_px_y + @as(i32, @intCast(m.cell_height)) - glyph.offset_y;
 
     compositeGlyph(
         buf,
@@ -429,6 +428,7 @@ fn testTerminal(alloc: Allocator, text: []const u8, cols: u16, rows: u16) !termi
     var t: terminal = try .init(alloc, .{ .cols = cols, .rows = rows });
     errdefer t.deinit(alloc);
 
+    t.modes.set(.linefeed, true);
     t.colors.foreground = .init(.{ .r = 0xff, .g = 0xff, .b = 0xff });
     t.colors.background = .init(.{ .r = 0x00, .g = 0x00, .b = 0x00 });
 
